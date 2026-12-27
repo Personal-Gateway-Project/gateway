@@ -29,3 +29,6 @@ install -m 0644 config/logrotate/dnsmasq /etc/logrotate.d/dnsmasq
 touch /var/log/dnsmasq.log
 chown dnsmasq:adm /var/log/dnsmasq.log
 chmod 0640 /var/log/dnsmasq.log
+
+# Task 11: encrypt upstream DNS queries (DoT) with stubby
+install -m 0644 config/stubby/stubby.yml /etc/stubby/stubby.yml
