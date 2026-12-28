@@ -48,6 +48,15 @@
 - Acceptance: from client1, dig google.com shows SERVER: 192.168.50.1; the query is in /var/log/dnsmasq.log; stat -c %a gives 640; logrotate -d has no errors. Also: microsoft.com has TTL 1396 from 8.8.8.8 and 300 from the gateway; after logrotate -f, the new file is 0640 dnsmasq:adm and new queries go to it; all of this survives a reboot. After install.sh, dnsmasq needs a restart or a reboot.
 - Actual hours: about 5 (planned 2.5)
 
+### 2026-12-27 · Task 11: Encrypted upstream DNS with stubby
+- Done: config/stubby/stubby.yml (listens on 127.0.0.1@5453, TLS only, server certificate required). config/dnsmasq/dns.conf now has no-resolv and server=127.0.0.1#5453. install.sh copies the new file.
+- Decision for reviewers: Cloudflare (1.1.1.1) first, Quad9 (9.9.9.9) as the backup. The contract does not name a provider.
+- Found: the stubby package listens on port 53 by default, which dnsmasq already uses; our file moves it to 5453.
+- Found: dnsmasq logs the query before stubby encrypts it, so the DNS log still shows names for app quotas.
+- Limits: a client that asks 8.8.8.8 directly is still in plain text (a later task redirects DNS). Programs on the gateway itself still use /etc/resolv.conf.
+- Acceptance: dig @127.0.0.1 -p 5453 example.com gives NOERROR; during a client query, tcpdump on enp0s3 shows only tcp port 853 to 1.1.1.1 and nothing on udp port 53; with stubby stopped, names fail and nothing leaves on port 53; all of this survives a reboot.
+- Actual hours: about 3 (planned 2)
+
 ## Naba
 
 ### 2026-10-19 to 22 · Task 1: Gateway VM
